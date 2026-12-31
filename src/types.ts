@@ -175,7 +175,7 @@ export interface StudyState {
 /** 导出备份文件的结构 */
 export interface StudyBackupFile {
   app: 'code-english';
-  version: 3;
+  version: 3 | 4;
   exportedAt: string;
   state: StudyState;
 }

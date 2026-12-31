@@ -2111,6 +2111,23 @@ button:disabled {
   text-decoration: underline;
 }
 
+.report-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.chart-bar {
+  cursor: pointer;
+}
+
+.chart-tip {
+  min-height: 20px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
 @media (max-width: 390px) {
   .header-stats .mini-stat:nth-child(2) {
     display: none;

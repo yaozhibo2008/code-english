@@ -13,6 +13,7 @@ import { renderExamView } from './views/exam.ts';
 import { renderFlashcardsView, setFlashcardDeck } from './views/flashcards.ts';
 import { renderListeningView } from './views/listening.ts';
 import { renderQuizView, startWrongBookQuiz } from './views/quiz.ts';
+import { renderReportView } from './views/report.ts';
 import { renderReadingView } from './views/reading.ts';
 import { renderSearchView } from './views/search.ts';
 import { renderSpeakingView } from './views/speaking.ts';
@@ -32,6 +33,7 @@ const TABS: { key: TabKey; label: string; mobileLabel: string; icon: string; pri
   { key: 'quiz', label: '测验', mobileLabel: '测验', icon: '✍️' },
   { key: 'exam', label: '模拟考', mobileLabel: '模考', icon: '📝' },
   { key: 'checkin', label: '打卡', mobileLabel: '打卡', icon: '📅' },
+  { key: 'report', label: '周报', mobileLabel: '周报', icon: '📈' },
   { key: 'backup', label: '备份', mobileLabel: '备份', icon: '💾' },
 ];
 
@@ -268,6 +270,8 @@ function renderApp(toastMessage?: string): void {
         renderApp('开始听写今日 10 词');
       },
     });
+  } else if (activeTab === 'report') {
+    renderReportView(viewRoot, studyState);
   } else if (activeTab === 'backup') {
     renderBackupView(viewRoot, studyState, onStateChange, pwaStatus);
   } else {

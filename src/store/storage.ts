@@ -307,6 +307,7 @@ export function markWordMastered(state: StudyState, wordId: string): void {
   }
   delete state.wrongBook[wordId];
   markDailyStudiedIfIncluded(state, wordId);
+  logStudyActivity(state, 'studied', true);
   // 标记掌握时同步推进 SRS，避免“会了却永远不复习”
   rateSrsCard(state, wordId, 'good', false);
   saveStudyState(state);
@@ -321,6 +322,7 @@ export function recordWrongWord(state: StudyState, wordId: string): void {
   };
   state.masteredIds = state.masteredIds.filter((id) => id !== wordId);
   markDailyStudiedIfIncluded(state, wordId);
+  logStudyActivity(state, 'studied', false);
   recordSrsLapse(state, wordId, false);
   saveStudyState(state);
 }
@@ -372,6 +374,7 @@ export function recordDictationAttempt(state: StudyState, wordId: string, correc
   if (correct) {
     state.dictationCorrect += 1;
     markDailyStudiedIfIncluded(state, wordId);
+    logStudyActivity(state, 'studied', true);
     saveStudyState(state);
   } else {
     recordWrongWord(state, wordId);
@@ -389,6 +392,7 @@ export function recordQuizResult(state: StudyState, score: number, wrongIds: str
       recordWrongWord(state, id);
     }
   }
+  logStudyActivity(state, 'studied', wrongIds.length === 0);
   saveStudyState(state);
 }
 
@@ -495,7 +499,10 @@ export function rateSrsCard(state: StudyState, wordId: string, rating: SrsRating
     }
   }
   markDailyStudiedIfIncluded(state, wordId);
-  if (persist) saveStudyState(state);
+  if (persist) {
+    logStudyActivity(state, 'reviewed', rating !== 'again');
+    saveStudyState(state);
+  }
   return next;
 }
 
@@ -560,6 +567,7 @@ export function recordListeningAttempt(state: StudyState, wordId: string, correc
   if (correct) {
     state.listeningCorrect += 1;
     rateSrsCard(state, wordId, 'good', false);
+    logStudyActivity(state, 'studied', true);
     saveStudyState(state);
   } else {
     recordWrongWord(state, wordId);
@@ -581,6 +589,7 @@ export function saveExamResult(state: StudyState, item: ExamHistoryItem): void {
   for (const q of item.questions) {
     if (!q.correct) recordWrongWord(state, q.wordId);
   }
+  logStudyActivity(state, 'studied', item.score >= 60);
   saveStudyState(state);
 }
 
@@ -588,7 +597,7 @@ export function saveExamResult(state: StudyState, item: ExamHistoryItem): void {
 export function buildBackupFile(state: StudyState): StudyBackupFile {
   return {
     app: 'code-english',
-    version: 3,
+    version: 4,
     exportedAt: new Date().toISOString(),
     state,
   };
@@ -619,7 +628,7 @@ export function parseBackupJson(raw: string): { ok: true; data: StudyBackupFile;
     }
     const data: StudyBackupFile = {
       app: 'code-english',
-      version: 3,
+      version: 4,
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : new Date().toISOString(),
       state: {
         ...createDefaultState(),

@@ -34,8 +34,8 @@ function pwaServiceWorkerPlugin(): Plugin {
       }
       precache.unshift('/code-english/');
 
-      const sw = `/* 编程英语小站 v3 · 离线 Service Worker（构建时自动生成） */
-const CACHE_NAME = 'code-english-v3-${Date.now()}';
+      const sw = `/* 编程英语小站 v4 · 离线 Service Worker（构建时自动生成） */
+const CACHE_NAME = 'code-english-v4';
 const PRECACHE_URLS = ${JSON.stringify(precache, null, 2)};
 
 self.addEventListener('install', (event) => {
