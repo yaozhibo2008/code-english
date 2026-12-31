@@ -2092,6 +2092,25 @@ button:disabled {
   margin-top: 14px;
 }
 
+.speak-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+  word-break: break-word;
+}
+
+.speak-ok {
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.speak-bad {
+  color: #fda4af;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 @media (max-width: 390px) {
   .header-stats .mini-stat:nth-child(2) {
     display: none;

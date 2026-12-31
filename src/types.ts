@@ -68,6 +68,13 @@ export interface DailyActivity {
   attempts: number;
 }
 
+/** 口语练习累计统计 */
+export interface SpeakingStats {
+  attempts: number;
+  totalScore: number;
+  bestScore: number;
+}
+
 /** SRS 评分：忘记 / 困难 / 良好 / 简单 */
 export type SrsRating = 'again' | 'hard' | 'good' | 'easy';
 
@@ -161,6 +168,8 @@ export interface StudyState {
   readingProgress: Record<string, ReadingProgressItem>;
   /** 按日期记录的学习活动 */
   activityLog: Record<string, DailyActivity>;
+  /** 口语跟读统计 */
+  speakingStats: SpeakingStats;
 }
 
 /** 导出备份文件的结构 */

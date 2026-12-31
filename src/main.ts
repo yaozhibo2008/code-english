@@ -15,6 +15,7 @@ import { renderListeningView } from './views/listening.ts';
 import { renderQuizView, startWrongBookQuiz } from './views/quiz.ts';
 import { renderReadingView } from './views/reading.ts';
 import { renderSearchView } from './views/search.ts';
+import { renderSpeakingView } from './views/speaking.ts';
 import { renderSrsView } from './views/srs.ts';
 import { renderWrongBookView } from './views/wrongbook.ts';
 
@@ -25,6 +26,7 @@ const TABS: { key: TabKey; label: string; mobileLabel: string; icon: string; pri
   { key: 'listening', label: '听力', mobileLabel: '听力', icon: '👂', primary: true },
   { key: 'wrongbook', label: '错词本', mobileLabel: '错词', icon: '📕', primary: true },
   { key: 'reading', label: '阅读', mobileLabel: '阅读', icon: '📖' },
+  { key: 'speaking', label: '口语', mobileLabel: '口语', icon: '🗣️' },
   { key: 'search', label: '查词', mobileLabel: '查词', icon: '🔍' },
   { key: 'dictation', label: '听写', mobileLabel: '听写', icon: '🎧' },
   { key: 'quiz', label: '测验', mobileLabel: '测验', icon: '✍️' },
@@ -224,6 +226,8 @@ function renderApp(toastMessage?: string): void {
     renderListeningView(viewRoot, studyState, onStateChange);
   } else if (activeTab === 'reading') {
     renderReadingView(viewRoot, studyState, onStateChange);
+  } else if (activeTab === 'speaking') {
+    renderSpeakingView(viewRoot, studyState, onStateChange);
   } else if (activeTab === 'dictation') {
     renderDictationView(viewRoot, studyState, onStateChange);
   } else if (activeTab === 'quiz') {

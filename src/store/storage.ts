@@ -4,6 +4,7 @@ import type {
   DailyPlan,
   ExamHistoryItem,
   ReadingProgressItem,
+  SpeakingStats,
   SrsCard,
   SrsRating,
   StudyBackupFile,
@@ -52,6 +53,7 @@ function createDefaultState(): StudyState {
     listeningCorrect: 0,
     readingProgress: {},
     activityLog: {},
+    speakingStats: { attempts: 0, totalScore: 0, bestScore: 0 },
   };
 }
 
@@ -210,6 +212,14 @@ export function loadStudyState(): StudyState {
         readingProgress:
           parsed.readingProgress && typeof parsed.readingProgress === 'object' ? parsed.readingProgress : {},
         activityLog: parsed.activityLog && typeof parsed.activityLog === 'object' ? parsed.activityLog : {},
+        speakingStats:
+          parsed.speakingStats && typeof parsed.speakingStats === 'object'
+            ? {
+                attempts: typeof parsed.speakingStats.attempts === 'number' ? parsed.speakingStats.attempts : 0,
+                totalScore: typeof parsed.speakingStats.totalScore === 'number' ? parsed.speakingStats.totalScore : 0,
+                bestScore: typeof parsed.speakingStats.bestScore === 'number' ? parsed.speakingStats.bestScore : 0,
+              }
+            : { attempts: 0, totalScore: 0, bestScore: 0 },
       };
     }
   } catch {
@@ -635,6 +645,10 @@ export function parseBackupJson(raw: string): { ok: true; data: StudyBackupFile;
           stateLike.activityLog && typeof stateLike.activityLog === 'object'
             ? (stateLike.activityLog as Record<string, DailyActivity>)
             : {},
+        speakingStats:
+          stateLike.speakingStats && typeof stateLike.speakingStats === 'object'
+            ? (stateLike.speakingStats as SpeakingStats)
+            : { attempts: 0, totalScore: 0, bestScore: 0 },
       },
     };
     for (const [id, rec] of Object.entries(stateLike.wrongBook as Record<string, WrongRecord>)) {
@@ -685,6 +699,7 @@ export function restoreBackup(state: StudyState, backup: StudyBackupFile): void 
   state.listeningCorrect = next.listeningCorrect;
   state.readingProgress = { ...(next.readingProgress ?? {}) };
   state.activityLog = { ...(next.activityLog ?? {}) };
+  state.speakingStats = next.speakingStats ?? { attempts: 0, totalScore: 0, bestScore: 0 };
   ensureTodayDailyPlan(state);
   saveStudyState(state);
 }
@@ -711,6 +726,11 @@ export function mergeBackup(state: StudyState, backup: StudyBackupFile): void {
   state.listeningCorrect = Math.max(state.listeningCorrect, incoming.listeningCorrect);
   state.readingProgress = { ...(incoming.readingProgress ?? {}), ...state.readingProgress };
   state.activityLog = { ...(incoming.activityLog ?? {}), ...state.activityLog };
+  state.speakingStats = {
+    attempts: Math.max(state.speakingStats?.attempts ?? 0, incoming.speakingStats?.attempts ?? 0),
+    totalScore: Math.max(state.speakingStats?.totalScore ?? 0, incoming.speakingStats?.totalScore ?? 0),
+    bestScore: Math.max(state.speakingStats?.bestScore ?? 0, incoming.speakingStats?.bestScore ?? 0),
+  };
   for (const [id, card] of Object.entries(incoming.srsCards)) {
     const prev = state.srsCards[id];
     if (!prev || card.reps > prev.reps || card.nextReviewAt < prev.nextReviewAt) {
@@ -750,6 +770,20 @@ export function summarizeCategoryAccuracy(
 /** 仅用于类型收窄的分类判断 */
 export function isVocabCategory(value: string): value is VocabCategory {
   return (CATEGORY_ORDER as readonly string[]).includes(value);
+}
+
+/** 保存一次口语跟读成绩；低于 70 分的单词自动进入错词本 */
+export function recordSpeakingAttempt(state: StudyState, wordId: string, score: number): void {
+  if (!state.speakingStats) state.speakingStats = { attempts: 0, totalScore: 0, bestScore: 0 };
+  state.speakingStats.attempts += 1;
+  state.speakingStats.totalScore += score;
+  state.speakingStats.bestScore = Math.max(state.speakingStats.bestScore, score);
+  logStudyActivity(state, 'speaking', score >= 70);
+  if (score < 70) {
+    recordWrongWord(state, wordId);
+    return;
+  }
+  saveStudyState(state);
 }
 
 /** 保存一篇阅读理解成绩，并记入当日活动 */
