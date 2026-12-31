@@ -140,7 +140,7 @@ export function isInWrongBook(state: StudyState, wordId: string): boolean {
 
 /**
  * 确保今日推荐 10 词计划存在且为今天日期
- * 优先从未掌握的词中按四大分类均衡抽取（3 + 3 + 2 + 2）
+ * 优先从未掌握的词中按八大分类均衡抽取（每类至少 1 词，再补足到 10 词）
  */
 export function ensureTodayDailyPlan(state: StudyState): DailyPlan {
   const today = getLocalDateStr();
@@ -160,10 +160,15 @@ export function ensureTodayDailyPlan(state: StudyState): DailyPlan {
     }
   };
 
-  take('html-css', 3);
-  take('javascript', 3);
-  take('git-terminal', 2);
-  take('errors', 2);
+  // 八大分类各抽 1 词，再从 html-css / javascript 各补 1 词，凑满 10 词
+  take('html-css', 2);
+  take('javascript', 2);
+  take('git-terminal', 1);
+  take('errors', 1);
+  take('python', 1);
+  take('database', 1);
+  take('network', 1);
+  take('ai-ml', 1);
 
   if (picked.length < DAILY_WORD_COUNT) {
     for (const item of shuffle(pool)) {

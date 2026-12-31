@@ -44,10 +44,9 @@ export function renderSearchView(
       if (searchFilter === 'wrongbook' && !isInWrongBook(studyState, item.id)) return false;
       if (searchFilter === 'mastered' && !studyState.masteredIds.includes(item.id)) return false;
       if (
-        (searchFilter === 'html-css' ||
-          searchFilter === 'javascript' ||
-          searchFilter === 'git-terminal' ||
-          searchFilter === 'errors') &&
+        searchFilter !== 'all' &&
+        searchFilter !== 'wrongbook' &&
+        searchFilter !== 'mastered' &&
         item.category !== searchFilter
       ) {
         return false;

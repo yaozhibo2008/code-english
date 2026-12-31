@@ -1,10 +1,18 @@
 /**
- * 全局数据类型定义（v2）
- * 支持四大分类、听写模式、错词本（含错误次数与最近出错时间）、每日打卡与学习进度持久化
+ * 全局数据类型定义（v3）
+ * 支持八大分类、听写模式、错词本（含错误次数与最近出错时间）、每日打卡与学习进度持久化
  */
 
-/** 词条四大分类：HTML/CSS、JavaScript、Git/终端、报错信息 */
-export type VocabCategory = 'html-css' | 'javascript' | 'git-terminal' | 'errors';
+/** 词条八大分类：HTML/CSS、JavaScript、Git/终端、报错信息、Python、数据库、网络、AI/机器学习 */
+export type VocabCategory =
+  | 'html-css'
+  | 'javascript'
+  | 'git-terminal'
+  | 'errors'
+  | 'python'
+  | 'database'
+  | 'network'
+  | 'ai-ml';
 
 /** 单个编程英语词条的数据结构 */
 export interface VocabItem {

@@ -59,7 +59,7 @@ function renderApp(toastMessage?: string): void {
             <div class="brand-logo" aria-hidden="true">{ }</div>
             <div>
               <h1 class="brand-title">编程英语小站 <span class="ver-tag">v2</span></h1>
-              <p class="brand-sub">内置 ${VOCAB_COUNTS.total} 个四分类高频词 · 听写与错词本</p>
+              <p class="brand-sub">内置 ${VOCAB_COUNTS.total} 个八分类高频词 · 听写与错词本</p>
             </div>
           </div>
 

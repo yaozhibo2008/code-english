@@ -1,11 +1,11 @@
 /**
- * v2 词库校验脚本
+ * v3 词库校验脚本
  * 用法：npm run validate
  * 检查项目：
- * 1. 总词数 >= 800
+ * 1. 总词数 >= 2000
  * 2. 没有重复的 id 或重复的英文单词（全局忽略大小写）
  * 3. 每个字段都不为空
- * 4. 四个分类（html-css / javascript / git-terminal / errors）各自 >= 190 词
+ * 4. 八个分类各自 >= 200 词，其中新增四类各自 >= 285 词
  * 5. 每条真实代码例子里都包含该英文词（忽略大小写）
  *
  * 直接解析词库 .ts 源文件中的五元组，不依赖 Node 原生 TypeScript 导入。
@@ -19,10 +19,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.resolve(__dirname, '../src/data');
 
 const files = [
-  { file: 'vocab-html-css.ts', expectedCategory: 'html-css', label: 'HTML/CSS 词' },
-  { file: 'vocab-javascript.ts', expectedCategory: 'javascript', label: 'JavaScript 词' },
-  { file: 'vocab-git-terminal.ts', expectedCategory: 'git-terminal', label: 'Git/终端 词' },
-  { file: 'vocab-errors.ts', expectedCategory: 'errors', label: '报错信息 词' },
+  { file: 'vocab-html-css.ts', expectedCategory: 'html-css', label: 'HTML/CSS 词', minCount: 200 },
+  { file: 'vocab-javascript.ts', expectedCategory: 'javascript', label: 'JavaScript 词', minCount: 200 },
+  { file: 'vocab-git-terminal.ts', expectedCategory: 'git-terminal', label: 'Git/终端 词', minCount: 200 },
+  { file: 'vocab-errors.ts', expectedCategory: 'errors', label: '报错信息 词', minCount: 200 },
+  { file: 'vocab-python.ts', expectedCategory: 'python', label: 'Python 词', minCount: 285 },
+  { file: 'vocab-database.ts', expectedCategory: 'database', label: '数据库 词', minCount: 285 },
+  { file: 'vocab-network.ts', expectedCategory: 'network', label: '网络 词', minCount: 285 },
+  { file: 'vocab-ai-ml.ts', expectedCategory: 'ai-ml', label: 'AI/机器学习 词', minCount: 285 },
 ];
 
 const ESCAPES = {
@@ -149,6 +153,10 @@ const counts = {
   javascript: 0,
   'git-terminal': 0,
   errors: 0,
+  python: 0,
+  database: 0,
+  network: 0,
+  'ai-ml': 0,
 };
 
 for (const { file, expectedCategory } of files) {
@@ -190,16 +198,17 @@ for (const item of allItems) {
   }
 }
 
-if (allItems.length < 800) {
-  errors.push(`总词数不足 800：当前仅 ${allItems.length}`);
+if (allItems.length < 2000) {
+  errors.push(`总词数不足 2000：当前仅 ${allItems.length}`);
 }
-for (const [cat, count] of Object.entries(counts)) {
-  if (count < 190) {
-    errors.push(`分类 ${cat} 词数不足 190：当前仅 ${count}`);
+for (const { expectedCategory, minCount } of files) {
+  const count = counts[expectedCategory] || 0;
+  if (count < minCount) {
+    errors.push(`分类 ${expectedCategory} 词数不足 ${minCount}：当前仅 ${count}`);
   }
 }
 
-console.log('=== 编程英语小站 v2 · 词库校验报告 ===');
+console.log('=== 编程英语小站 v3 · 词库校验报告 ===');
 console.log(`总词数: ${allItems.length}`);
 for (const { expectedCategory, label } of files) {
   console.log(`  - ${label} (${expectedCategory}): ${counts[expectedCategory]}`);
@@ -215,4 +224,4 @@ if (errors.length > 0) {
   }
   process.exit(1);
 }
-console.log('✓ v2 词库校验全部通过！');
+console.log('✓ v3 词库校验全部通过！');
