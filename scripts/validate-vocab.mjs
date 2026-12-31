@@ -7,6 +7,9 @@
  * 3. 每个字段都不为空
  * 4. 四个分类（html-css / javascript / git-terminal / errors）各自 >= 190 词
  * 5. 每条真实代码例子里都包含该英文词（忽略大小写）
+ *
+ * 直接解析词库 .ts 源文件中的五元组，不依赖 Node 原生 TypeScript 导入。
+ * 这样 Node 20 / 22 / 24 都能跑同一套校验（CI 的 Node 20 无法 import ".ts"）。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +25,124 @@ const files = [
   { file: 'vocab-errors.ts', expectedCategory: 'errors', label: '报错信息 词' },
 ];
 
+const ESCAPES = {
+  n: '\n',
+  r: '\r',
+  t: '\t',
+  '\\': '\\',
+  "'": "'",
+  '"': '"',
+  '`': '`',
+};
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+/** 解析单引号字符串，支持 \\n / \\r / \\t / \\' 等常见转义 */
+function parseSingleQuoted(src, start) {
+  if (src[start] !== "'") {
+    throw new Error(`期望单引号字符串，位置 ${start}: ${src.slice(start, start + 20)}`);
+  }
+  let i = start + 1;
+  let value = '';
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === '\\') {
+      const next = src[i + 1];
+      if (next === undefined) {
+        throw new Error('字符串转义不完整');
+      }
+      value += Object.prototype.hasOwnProperty.call(ESCAPES, next) ? ESCAPES[next] : next;
+      i += 2;
+      continue;
+    }
+    if (ch === "'") {
+      return { value, next: i + 1 };
+    }
+    value += ch;
+    i += 1;
+  }
+  throw new Error('单引号字符串未闭合');
+}
+
+/** 解析一行 ['word', '/ipa/', '中文', '例子', '翻译'] */
+function parseTupleLine(line) {
+  let i = line.indexOf('[');
+  if (i < 0) {
+    throw new Error(`词条行缺少 [: ${line}`);
+  }
+  i += 1;
+  const fields = [];
+  while (fields.length < 5) {
+    while (i < line.length && /\s/.test(line[i])) i += 1;
+    const parsed = parseSingleQuoted(line, i);
+    fields.push(parsed.value);
+    i = parsed.next;
+    while (i < line.length && /\s/.test(line[i])) i += 1;
+    if (fields.length < 5) {
+      if (line[i] !== ',') {
+        throw new Error(`词条第 ${fields.length} 个字段后缺少逗号: ${line}`);
+      }
+      i += 1;
+    }
+  }
+  while (i < line.length && /\s/.test(line[i])) i += 1;
+  if (line[i] !== ']') {
+    throw new Error(`词条行缺少 ]: ${line}`);
+  }
+  return fields;
+}
+
+function slugifyWord(word) {
+  return word.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+function loadVocabFile(file, expectedCategory) {
+  const fullPath = path.join(dataDir, file);
+  if (!fs.existsSync(fullPath)) {
+    fail(`缺少词库文件: ${fullPath}`);
+  }
+
+  const src = fs.readFileSync(fullPath, 'utf8');
+  const buildMatch = src.match(/buildVocabList\(\s*'([^']+)'\s*,\s*'([^']+)'\s*,/);
+  if (!buildMatch) {
+    fail(`文件未调用 buildVocabList: ${file}`);
+  }
+
+  const [, category, prefix] = buildMatch;
+  if (category !== expectedCategory) {
+    fail(`分类不匹配: ${file} 期望 ${expectedCategory}，实际 ${category}`);
+  }
+
+  const items = [];
+  const lines = src.split(/\n/);
+  for (let lineNo = 0; lineNo < lines.length; lineNo += 1) {
+    const trimmed = lines[lineNo].trim();
+    if (!trimmed.startsWith('[')) continue;
+    try {
+      const [word, phonetic, meaning, example, exampleZh] = parseTupleLine(trimmed);
+      items.push({
+        id: `${prefix}-${slugifyWord(word)}`,
+        word,
+        phonetic,
+        meaning,
+        category,
+        example,
+        exampleZh,
+      });
+    } catch (err) {
+      fail(`解析失败 ${file}:${lineNo + 1}: ${err.message}`);
+    }
+  }
+
+  if (items.length === 0) {
+    fail(`文件未解析到词库数组: ${file}`);
+  }
+  return items;
+}
+
 const allItems = [];
 const counts = {
   'html-css': 0,
@@ -31,21 +152,10 @@ const counts = {
 };
 
 for (const { file, expectedCategory } of files) {
-  const fullPath = path.join(dataDir, file);
-  if (!fs.existsSync(fullPath)) {
-    console.error('缺少词库文件:', fullPath);
-    process.exit(1);
-  }
-  const mod = await import(fullPath);
-  const arr = Object.values(mod).find((v) => Array.isArray(v));
-  if (!arr) {
-    console.error('文件未导出词库数组:', file);
-    process.exit(1);
-  }
-  for (const item of arr) {
+  const items = loadVocabFile(file, expectedCategory);
+  for (const item of items) {
     if (item.category !== expectedCategory) {
-      console.error(`分类不匹配: ${item.id} 期望 ${expectedCategory}，实际 ${item.category}`);
-      process.exit(1);
+      fail(`分类不匹配: ${item.id} 期望 ${expectedCategory}，实际 ${item.category}`);
     }
     counts[item.category]++;
     allItems.push(item);
