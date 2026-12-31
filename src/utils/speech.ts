@@ -48,3 +48,16 @@ export function speakWord(word: string, rate = 1.0): boolean {
     return false;
   }
 }
+
+/**
+ * 朗读一整句自然英语（听力理解模式使用）
+ * 会先去掉多余标点堆叠，避免 speechSynthesis 把代码符号读得很怪
+ */
+export function speakSentence(sentence: string, rate = 1.0): boolean {
+  const cleaned = sentence
+    .replace(/[`*_#<>{}[\]|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return false;
+  return speakWord(cleaned, rate);
+}

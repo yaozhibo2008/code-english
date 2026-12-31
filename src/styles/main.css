@@ -145,11 +145,18 @@ button:disabled {
 .desktop-nav {
   display: none;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   background: var(--bg-surface);
   padding: 4px;
   border-radius: 14px;
   border: 1px solid var(--border-subtle);
+  max-width: min(720px, 58vw);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.desktop-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .desktop-nav-btn {
@@ -1320,7 +1327,7 @@ button:disabled {
   border-top: 1px solid var(--border-subtle);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 2px;
 }
 
@@ -1730,7 +1737,305 @@ button:disabled {
   }
 
   .desktop-nav-btn {
-    padding: 0 12px;
-    font-size: 13.5px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+/* ===== v3 间隔复习 / 听力 / 模拟考 / 备份 ===== */
+.srs-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.srs-stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  min-width: 0;
+}
+
+.srs-stat-due {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: var(--accent-bg);
+}
+
+.srs-stat-num {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.srs-stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.srs-toolbar,
+.listen-toolbar,
+.exam-actions,
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.srs-card,
+.listen-card,
+.backup-card,
+.exam-report {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.srs-card-top,
+.listen-card-top,
+.exam-topbar,
+.vocab-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.srs-word-row,
+.listen-play-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.srs-word {
+  font-size: 28px;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.srs-phonetic,
+.srs-meta,
+.srs-progress,
+.listen-hint,
+.listen-fallback,
+.backup-status {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.srs-meaning {
+  font-size: 16px;
+  margin: 8px 0;
+}
+
+.srs-rate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.srs-rate-btn {
+  min-height: 64px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+}
+
+.rate-again { color: #fda4af; }
+.rate-hard { color: #fcd34d; }
+.rate-good { color: #7dd3fc; }
+.rate-easy { color: #6ee7b7; }
+
+.listen-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.listen-sentence {
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.listen-feedback {
+  margin-top: 12px;
+}
+
+.exam-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.exam-nav-btn {
+  min-height: 32px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.exam-nav-btn.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.exam-nav-btn.answered {
+  outline: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.exam-time-warn {
+  color: var(--danger);
+}
+
+.exam-history-title {
+  margin: 12px 0 8px;
+  font-size: 15px;
+}
+
+.exam-history-row,
+.exam-cat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+
+.grade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-weight: 800;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.grade-lg {
+  width: 56px;
+  height: 56px;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.grade-S { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+.grade-A { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+.grade-B { background: rgba(251, 191, 36, 0.18); color: #fcd34d; }
+.grade-C { background: rgba(251, 146, 60, 0.18); color: #fdba74; }
+.grade-D { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+
+.quiz-option.chosen {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.more-sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.55);
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+}
+
+.more-sheet {
+  width: 100%;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 18px 18px 0 0;
+  padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.more-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.more-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.more-sheet-btn {
+  min-height: 64px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.more-sheet-btn.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.pwa-status-badge {
+  display: inline-flex;
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#input-import-json {
+  width: 100%;
+  margin: 8px 0;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .srs-stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .srs-rate-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .more-sheet-mask {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .header-stats .mini-stat:nth-child(2) {
+    display: none;
+  }
+
+  .exam-nav-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }

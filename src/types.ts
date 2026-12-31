@@ -35,8 +35,57 @@ export interface VocabItem {
 /** 紧凑词条元组：[英文, 音标, 中文意思, 真实代码例句, 例句中文翻译] */
 export type RawVocabTuple = readonly [string, string, string, string, string];
 
-/** 六大主要功能页面 */
-export type TabKey = 'flashcards' | 'dictation' | 'quiz' | 'wrongbook' | 'checkin' | 'search';
+/** 全部功能页面（含 v3 新增的复习、听力、模拟考与数据备份） */
+export type TabKey =
+  | 'flashcards'
+  | 'srs'
+  | 'listening'
+  | 'dictation'
+  | 'quiz'
+  | 'exam'
+  | 'wrongbook'
+  | 'checkin'
+  | 'search'
+  | 'backup';
+
+/** SRS 评分：忘记 / 困难 / 良好 / 简单 */
+export type SrsRating = 'again' | 'hard' | 'good' | 'easy';
+
+/** 单词语的间隔复习卡片（SM-2 / 艾宾浩斯风格） */
+export interface SrsCard {
+  /** 当前间隔阶段，对应 1/2/4/7/15/30/60 天 */
+  stage: number;
+  /** 难度系数，默认 2.5，范围约 1.3 ~ 3.0 */
+  ease: number;
+  /** 连续成功复习次数 */
+  reps: number;
+  /** 遗忘次数 */
+  lapses: number;
+  /** 下次到期复习的 ISO 时间 */
+  nextReviewAt: string;
+  /** 最近一次复习的 ISO 时间 */
+  lastReviewedAt: string | null;
+}
+
+/** 模拟考试单题记录 */
+export interface ExamQuestionRecord {
+  wordId: string;
+  chosenId: string | null;
+  correct: boolean;
+}
+
+/** 一次模拟考试的历史成绩 */
+export interface ExamHistoryItem {
+  id: string;
+  finishedAt: string;
+  scope: 'all' | VocabCategory;
+  score: number;
+  accuracy: number;
+  elapsedSec: number;
+  grade: 'S' | 'A' | 'B' | 'C' | 'D';
+  categoryAccuracy: Record<string, { correct: number; total: number }>;
+  questions: ExamQuestionRecord[];
+}
 
 /** 闪卡与听写模式的牌组筛选选项 */
 export type DeckFilter = 'all' | VocabCategory | 'wrongbook' | 'daily';
@@ -80,4 +129,20 @@ export interface StudyState {
   dictationTotal: number;
   /** 累计听写拼对题数 */
   dictationCorrect: number;
+  /** 间隔复习卡片：key 为词条 id */
+  srsCards: Record<string, SrsCard>;
+  /** 模拟考试历史（最近若干次） */
+  examHistory: ExamHistoryItem[];
+  /** 累计听力理解完成题数 */
+  listeningTotal: number;
+  /** 累计听力理解答对题数 */
+  listeningCorrect: number;
+}
+
+/** 导出备份文件的结构 */
+export interface StudyBackupFile {
+  app: 'code-english';
+  version: 3;
+  exportedAt: string;
+  state: StudyState;
 }
