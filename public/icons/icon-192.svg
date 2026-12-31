@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="编程英语">
+  <rect width="192" height="192" rx="40" fill="#0ea5e9"/>
+  <rect x="18" y="18" width="156" height="156" rx="32" fill="#06121f"/>
+  <text x="96" y="112" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="64" font-weight="800" fill="#38bdf8">{ }</text>
+</svg>

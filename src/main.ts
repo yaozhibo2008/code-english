@@ -43,6 +43,30 @@ const studyState = loadStudyState();
 let activeTab: TabKey = 'flashcards';
 let moreOpen = false;
 let toastTimer: number | null = null;
+let pwaStatus = '正在检查离线能力…';
+
+/** 注册 Service Worker，让首次加载后的整站可离线使用 */
+function registerServiceWorker(): void {
+  if (!('serviceWorker' in navigator)) {
+    pwaStatus = '当前浏览器不支持离线缓存';
+    return;
+  }
+  if (!import.meta.env.PROD) {
+    pwaStatus = '开发模式未启用离线缓存，生产构建后可用';
+    return;
+  }
+  const swUrl = `${import.meta.env.BASE_URL}sw.js`;
+  navigator.serviceWorker
+    .register(swUrl, { scope: import.meta.env.BASE_URL })
+    .then(() => {
+      pwaStatus = '离线可用：应用壳与词库资源已可缓存';
+      if (activeTab === 'backup') renderApp();
+    })
+    .catch(() => {
+      pwaStatus = '离线缓存注册失败，请检查网络后刷新';
+      if (activeTab === 'backup') renderApp();
+    });
+}
 
 /** 在屏幕下方弹出轻量操作反馈气泡 */
 function showToast(message: string): void {
@@ -237,7 +261,7 @@ function renderApp(toastMessage?: string): void {
       },
     });
   } else if (activeTab === 'backup') {
-    renderBackupView(viewRoot, studyState, onStateChange);
+    renderBackupView(viewRoot, studyState, onStateChange, pwaStatus);
   } else {
     renderSearchView(viewRoot, studyState, onStateChange);
   }
@@ -247,4 +271,5 @@ function renderApp(toastMessage?: string): void {
   }
 }
 
+registerServiceWorker();
 renderApp();
