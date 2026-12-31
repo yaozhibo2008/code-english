@@ -35,18 +35,38 @@ export interface VocabItem {
 /** 紧凑词条元组：[英文, 音标, 中文意思, 真实代码例句, 例句中文翻译] */
 export type RawVocabTuple = readonly [string, string, string, string, string];
 
-/** 全部功能页面（含 v3 新增的复习、听力、模拟考与数据备份） */
+/** 全部功能页面（含阅读、口语、周报等 v4 模块） */
 export type TabKey =
   | 'flashcards'
   | 'srs'
   | 'listening'
+  | 'reading'
+  | 'speaking'
   | 'dictation'
   | 'quiz'
   | 'exam'
   | 'wrongbook'
   | 'checkin'
+  | 'report'
   | 'search'
   | 'backup';
+
+/** 单篇阅读的完成记录 */
+export interface ReadingProgressItem {
+  completedAt: string;
+  score: number;
+  total: number;
+}
+
+/** 某一天的学习活动计数，供周报图表使用 */
+export interface DailyActivity {
+  studied: number;
+  reviewed: number;
+  reading: number;
+  speaking: number;
+  correct: number;
+  attempts: number;
+}
 
 /** SRS 评分：忘记 / 困难 / 良好 / 简单 */
 export type SrsRating = 'again' | 'hard' | 'good' | 'easy';
@@ -137,6 +157,10 @@ export interface StudyState {
   listeningTotal: number;
   /** 累计听力理解答对题数 */
   listeningCorrect: number;
+  /** 阅读理解进度：key 为短文 id */
+  readingProgress: Record<string, ReadingProgressItem>;
+  /** 按日期记录的学习活动 */
+  activityLog: Record<string, DailyActivity>;
 }
 
 /** 导出备份文件的结构 */

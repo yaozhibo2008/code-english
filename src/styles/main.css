@@ -2030,6 +2030,68 @@ button:disabled {
   }
 }
 
+/* ===== v4 阅读理解 ===== */
+.reading-list {
+  display: grid;
+  gap: 10px;
+}
+
+.reading-card {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reading-passage {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  line-height: 1.75;
+  font-size: 15px;
+  word-break: break-word;
+}
+
+.vocab-hit {
+  display: inline;
+  padding: 0 2px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+.reading-translation {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.vocab-popover {
+  margin-top: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.vocab-popover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.reading-questions {
+  margin-top: 14px;
+}
+
 @media (max-width: 390px) {
   .header-stats .mini-stat:nth-child(2) {
     display: none;

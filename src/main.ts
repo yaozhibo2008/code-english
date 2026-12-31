@@ -13,6 +13,7 @@ import { renderExamView } from './views/exam.ts';
 import { renderFlashcardsView, setFlashcardDeck } from './views/flashcards.ts';
 import { renderListeningView } from './views/listening.ts';
 import { renderQuizView, startWrongBookQuiz } from './views/quiz.ts';
+import { renderReadingView } from './views/reading.ts';
 import { renderSearchView } from './views/search.ts';
 import { renderSrsView } from './views/srs.ts';
 import { renderWrongBookView } from './views/wrongbook.ts';
@@ -23,6 +24,7 @@ const TABS: { key: TabKey; label: string; mobileLabel: string; icon: string; pri
   { key: 'srs', label: '复习', mobileLabel: '复习', icon: '🧠', primary: true },
   { key: 'listening', label: '听力', mobileLabel: '听力', icon: '👂', primary: true },
   { key: 'wrongbook', label: '错词本', mobileLabel: '错词', icon: '📕', primary: true },
+  { key: 'reading', label: '阅读', mobileLabel: '阅读', icon: '📖' },
   { key: 'search', label: '查词', mobileLabel: '查词', icon: '🔍' },
   { key: 'dictation', label: '听写', mobileLabel: '听写', icon: '🎧' },
   { key: 'quiz', label: '测验', mobileLabel: '测验', icon: '✍️' },
@@ -131,8 +133,8 @@ function renderApp(toastMessage?: string): void {
           <div class="brand">
             <div class="brand-logo" aria-hidden="true">{ }</div>
             <div>
-              <h1 class="brand-title">编程英语小站 <span class="ver-tag">v3</span></h1>
-              <p class="brand-sub">内置 ${VOCAB_COUNTS.total} 个八分类高频词 · 间隔复习与听力</p>
+              <h1 class="brand-title">编程英语小站 <span class="ver-tag">v4</span></h1>
+              <p class="brand-sub">内置 ${VOCAB_COUNTS.total} 个八分类高频词 · 阅读与口语练习</p>
             </div>
           </div>
 
@@ -220,6 +222,8 @@ function renderApp(toastMessage?: string): void {
     renderSrsView(viewRoot, studyState, onStateChange);
   } else if (activeTab === 'listening') {
     renderListeningView(viewRoot, studyState, onStateChange);
+  } else if (activeTab === 'reading') {
+    renderReadingView(viewRoot, studyState, onStateChange);
   } else if (activeTab === 'dictation') {
     renderDictationView(viewRoot, studyState, onStateChange);
   } else if (activeTab === 'quiz') {

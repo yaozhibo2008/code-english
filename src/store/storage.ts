@@ -1,7 +1,9 @@
 import { ALL_VOCAB, CATEGORY_ORDER, VOCAB_BY_ID } from '../data/index.ts';
 import type {
+  DailyActivity,
   DailyPlan,
   ExamHistoryItem,
+  ReadingProgressItem,
   SrsCard,
   SrsRating,
   StudyBackupFile,
@@ -48,7 +50,31 @@ function createDefaultState(): StudyState {
     examHistory: [],
     listeningTotal: 0,
     listeningCorrect: 0,
+    readingProgress: {},
+    activityLog: {},
   };
+}
+
+/** 读取或创建某一天的活动记录 */
+export function ensureDailyActivity(state: StudyState, date = getLocalDateStr()): DailyActivity {
+  if (!state.activityLog[date]) {
+    state.activityLog[date] = { studied: 0, reviewed: 0, reading: 0, speaking: 0, correct: 0, attempts: 0 };
+  }
+  return state.activityLog[date];
+}
+
+/** 记录一次学习动作，供周报统计 */
+export function logStudyActivity(
+  state: StudyState,
+  kind: 'studied' | 'reviewed' | 'reading' | 'speaking',
+  correct?: boolean
+): void {
+  const day = ensureDailyActivity(state);
+  day[kind] += 1;
+  if (typeof correct === 'boolean') {
+    day.attempts += 1;
+    if (correct) day.correct += 1;
+  }
 }
 
 /** 创建一张默认的 SRS 卡片，默认立刻到期，方便马上复习 */
@@ -181,6 +207,9 @@ export function loadStudyState(): StudyState {
         examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory.filter(isExamHistoryItem) : [],
         listeningTotal: typeof parsed.listeningTotal === 'number' ? parsed.listeningTotal : 0,
         listeningCorrect: typeof parsed.listeningCorrect === 'number' ? parsed.listeningCorrect : 0,
+        readingProgress:
+          parsed.readingProgress && typeof parsed.readingProgress === 'object' ? parsed.readingProgress : {},
+        activityLog: parsed.activityLog && typeof parsed.activityLog === 'object' ? parsed.activityLog : {},
       };
     }
   } catch {
@@ -598,6 +627,14 @@ export function parseBackupJson(raw: string): { ok: true; data: StudyBackupFile;
         examHistory: Array.isArray(stateLike.examHistory) ? stateLike.examHistory.filter(isExamHistoryItem) : [],
         listeningTotal: typeof stateLike.listeningTotal === 'number' ? stateLike.listeningTotal : 0,
         listeningCorrect: typeof stateLike.listeningCorrect === 'number' ? stateLike.listeningCorrect : 0,
+        readingProgress:
+          stateLike.readingProgress && typeof stateLike.readingProgress === 'object'
+            ? (stateLike.readingProgress as Record<string, ReadingProgressItem>)
+            : {},
+        activityLog:
+          stateLike.activityLog && typeof stateLike.activityLog === 'object'
+            ? (stateLike.activityLog as Record<string, DailyActivity>)
+            : {},
       },
     };
     for (const [id, rec] of Object.entries(stateLike.wrongBook as Record<string, WrongRecord>)) {
@@ -646,6 +683,8 @@ export function restoreBackup(state: StudyState, backup: StudyBackupFile): void 
   state.examHistory = [...next.examHistory];
   state.listeningTotal = next.listeningTotal;
   state.listeningCorrect = next.listeningCorrect;
+  state.readingProgress = { ...(next.readingProgress ?? {}) };
+  state.activityLog = { ...(next.activityLog ?? {}) };
   ensureTodayDailyPlan(state);
   saveStudyState(state);
 }
@@ -670,6 +709,8 @@ export function mergeBackup(state: StudyState, backup: StudyBackupFile): void {
   state.dictationCorrect = Math.max(state.dictationCorrect, incoming.dictationCorrect);
   state.listeningTotal = Math.max(state.listeningTotal, incoming.listeningTotal);
   state.listeningCorrect = Math.max(state.listeningCorrect, incoming.listeningCorrect);
+  state.readingProgress = { ...(incoming.readingProgress ?? {}), ...state.readingProgress };
+  state.activityLog = { ...(incoming.activityLog ?? {}), ...state.activityLog };
   for (const [id, card] of Object.entries(incoming.srsCards)) {
     const prev = state.srsCards[id];
     if (!prev || card.reps > prev.reps || card.nextReviewAt < prev.nextReviewAt) {
@@ -709,4 +750,15 @@ export function summarizeCategoryAccuracy(
 /** 仅用于类型收窄的分类判断 */
 export function isVocabCategory(value: string): value is VocabCategory {
   return (CATEGORY_ORDER as readonly string[]).includes(value);
+}
+
+/** 保存一篇阅读理解成绩，并记入当日活动 */
+export function recordReadingResult(state: StudyState, passageId: string, score: number, total: number): void {
+  state.readingProgress[passageId] = {
+    completedAt: new Date().toISOString(),
+    score,
+    total,
+  };
+  logStudyActivity(state, 'reading', score === total);
+  saveStudyState(state);
 }
