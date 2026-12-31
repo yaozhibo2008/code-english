@@ -1,0 +1,17 @@
+{
+  "name": "code-english",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "编程英语小站 - 面向前端初学者的编程高频英文词学习与查词工具",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "validate": "node scripts/validate-vocab.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}
